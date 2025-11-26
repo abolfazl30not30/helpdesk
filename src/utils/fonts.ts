@@ -1,4 +1,3 @@
-// src/theme/fonts.ts
 import localFont from 'next/font/local';
 
 export const robotoCondensed = localFont({
@@ -6,10 +5,9 @@ export const robotoCondensed = localFont({
     { path: '../fonts/roboto-condensed/RobotoCondensed-VariableFont_wght.ttf', style: 'normal' },
     { path: '../fonts/roboto-condensed/RobotoCondensed-Italic-VariableFont_wght.ttf', style: 'italic' },
   ],
-  weight: '100 900',           
+  weight: '100 900',
   variable: '--font-roboto-condensed',
   display: 'swap',
-  preload: true,
 });
 
 export const iranSans = localFont({
