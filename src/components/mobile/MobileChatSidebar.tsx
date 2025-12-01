@@ -1,6 +1,7 @@
 'use client';
 
-import { HiX } from 'react-icons/hi';
+import { useRouter } from 'next/navigation';
+import { HiX, HiArrowRight } from 'react-icons/hi';
 import { useDashboardStore } from '@/src/store/dashboardStore';
 import { Agent } from '@/src/data/mockData';
 import ChatSidebar from '../chat/ChatSidebar';
@@ -10,7 +11,13 @@ interface MobileChatSidebarProps {
 }
 
 export default function MobileChatSidebar({ agent }: MobileChatSidebarProps) {
+  const router = useRouter();
   const { isChatSidebarOpen, closeChatSidebar } = useDashboardStore();
+
+  const handleBack = () => {
+    closeChatSidebar();
+    router.push('/dashboard');
+  };
 
   return (
     <>
@@ -32,8 +39,18 @@ export default function MobileChatSidebar({ agent }: MobileChatSidebarProps) {
           ${isChatSidebarOpen ? 'translate-x-0' : 'translate-x-full'}
         `}
       >
-        {/* Close Button */}
-        <div className="absolute top-4 left-4 z-10">
+        {/* Header with Back and Close buttons */}
+        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4">
+          {/* Back Button */}
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[#64748b] hover:text-[#0039b4] hover:bg-[#E7EEFF]/50 transition-all duration-200"
+          >
+            <HiArrowRight className="w-4 h-4" />
+            <span className="text-sm font-medium">بازگشت</span>
+          </button>
+
+          {/* Close Button */}
           <button
             onClick={closeChatSidebar}
             className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#64748b] hover:text-[#0039b4] hover:bg-[#E7EEFF] transition-all duration-200"
@@ -44,7 +61,7 @@ export default function MobileChatSidebar({ agent }: MobileChatSidebarProps) {
         </div>
 
         {/* Sidebar Content */}
-        <div className="h-full pt-16">
+        <div className="h-full pt-20">
           <ChatSidebar agent={agent} />
         </div>
       </div>

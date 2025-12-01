@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { HiThumbUp, HiThumbDown, HiOutlineRefresh } from 'react-icons/hi';
+import { HiThumbUp, HiThumbDown, HiOutlineDatabase } from 'react-icons/hi';
 import { Button, Tooltip } from 'antd';
 import { ChatMessage, Agent } from '@/src/data/mockData';
 
@@ -95,11 +95,11 @@ export default function AgentMessage({ message, onLike, onDislike, onUpdate }: A
               `}
             />
           </Tooltip>
-          <Tooltip title="بازسازی پاسخ" placement="bottom">
+          <Tooltip title="بروزرسانی پایگاه دانش" placement="bottom">
             <Button
               type="text"
               onClick={() => onUpdate?.(message.id)}
-              icon={<HiOutlineRefresh className="w-3.5 h-3.5" />}
+              icon={<HiOutlineDatabase className="w-3.5 h-3.5" />}
               className="
                 !flex !items-center !justify-center !w-7 !h-7 !rounded-lg
                 !text-[#94a3b8]

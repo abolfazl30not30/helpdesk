@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import Image from 'next/image';
-import { HiPaperAirplane, HiBookOpen, HiUserGroup, HiLightBulb, HiSparkles } from 'react-icons/hi';
+import { HiPaperAirplane, HiOutlineChat } from 'react-icons/hi';
 import { Button } from 'antd';
 import { Agent, ChatMessage } from '@/src/data/mockData';
 import UserMessage from './UserMessage';
@@ -15,33 +14,51 @@ interface ChatAreaProps {
   initialMessages: ChatMessage[];
 }
 
-// Map icon types to image paths (synced with AgentCard)
-const iconImages: Record<string, string> = {
-  word: '/agent-icon/word.png',
-  powerpoint: '/agent-icon/powerpoint.png',
-  powerbi: '/agent-icon/Power-BI.png',
-  access: '/agent-icon/access.png',
-  excel: '/agent-icon/excel.png',
-  outlook: '/agent-icon/outlook.png',
-};
-
 // Suggested prompts based on agent type
 const getSuggestedPrompts = (agent: Agent): string[] => {
   switch (agent.iconType) {
     case 'word':
-      return ['چگونه فهرست مطالب خودکار ایجاد کنم؟', 'نحوه ادغام نامه‌ها چیست؟', 'تنظیمات صفحه‌بندی حرفه‌ای'];
+      return [
+        'چگونه می‌توانم یک فهرست مطالب خودکار در ورد ایجاد کنم؟',
+        'نحوه صحیح ادغام نامه‌ها (Mail Merge) در ورد چیست؟',
+        'تنظیمات صفحه‌بندی حرفه‌ای برای اسناد رسمی'
+      ];
     case 'excel':
-      return ['فرمول VLOOKUP چگونه کار می‌کند؟', 'ایجاد Pivot Table', 'نمودار حرفه‌ای بسازم'];
+      return [
+        'فرمول VLOOKUP چگونه کار می‌کند و چه کاربردی دارد؟',
+        'چطور یک Pivot Table حرفه‌ای ایجاد کنم؟',
+        'راهنمای ساخت نمودارهای حرفه‌ای برای گزارش‌های مالی'
+      ];
     case 'powerpoint':
-      return ['طراحی اسلاید جذاب', 'افزودن انیمیشن حرفه‌ای', 'قالب ارائه سازمانی'];
+      return [
+        'اصول طراحی اسلایدهای جذاب و حرفه‌ای چیست؟',
+        'چگونه انیمیشن‌های حرفه‌ای به ارائه اضافه کنم؟',
+        'بهترین قالب‌های ارائه برای جلسات سازمانی'
+      ];
     case 'powerbi':
-      return ['ایجاد داشبورد فروش', 'نوشتن فرمول DAX', 'اتصال به دیتابیس'];
+      return [
+        'چگونه یک داشبورد فروش تعاملی بسازم؟',
+        'آموزش نوشتن فرمول‌های DAX کاربردی',
+        'نحوه اتصال به منابع داده مختلف در Power BI'
+      ];
     case 'access':
-      return ['طراحی جدول پایگاه داده', 'نوشتن کوئری SQL', 'ایجاد فرم ورود اطلاعات'];
+      return [
+        'چگونه یک پایگاه داده با جداول مرتبط طراحی کنم؟',
+        'راهنمای نوشتن کوئری‌های SQL در اکسس',
+        'طراحی فرم‌های ورود اطلاعات کاربرپسند'
+      ];
     case 'outlook':
-      return ['تنظیم قوانین ایمیل خودکار', 'مدیریت تقویم جلسات', 'ایجاد امضای حرفه‌ای'];
+      return [
+        'چگونه قوانین خودکار برای مدیریت ایمیل‌ها تنظیم کنم؟',
+        'بهترین روش‌های مدیریت تقویم و جلسات در Outlook',
+        'ایجاد امضای ایمیل حرفه‌ای با لوگو و اطلاعات تماس'
+      ];
     default:
-      return ['چگونه می‌توانم کمکتان کنم؟', 'سوالی دارید؟', 'راهنمایی نیاز دارید؟'];
+      return [
+        'چگونه می‌توانم به بهترین شکل از شما کمک بگیرم؟',
+        'چه سوالاتی می‌توانم از شما بپرسم؟',
+        'قابلیت‌های اصلی شما چیست؟'
+      ];
   }
 };
 
@@ -50,24 +67,8 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const hasImage = agent.iconType in iconImages;
   const suggestedPrompts = getSuggestedPrompts(agent);
-
-  // Fallback icons for agents without custom logos
-  const getFallbackIcon = () => {
-    switch (agent.iconType) {
-      case 'onenote':
-        return HiBookOpen;
-      case 'teams':
-        return HiUserGroup;
-      default:
-        return HiBookOpen;
-    }
-  };
-
-  const FallbackIcon = getFallbackIcon();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -102,13 +103,6 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
       setMessages((prev) => [...prev, agentMessage]);
       setIsLoading(false);
     }, 2000);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
   };
 
   const handleLike = (messageId: string) => {
@@ -146,74 +140,52 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
     }, 2000);
   };
 
+  const isDisabled = !inputValue.trim() || isLoading;
+
   return (
     <div className="w-full h-full flex flex-col">
       <ChatHeader />
       
-      {/* Messages Area - Increased padding x1.5 */}
+      {/* Messages Area */}
       <div className="flex-1 overflow-y-auto px-9 lg:px-12 py-6 pb-8 custom-scrollbar">
         <div className="max-w-3xl mx-auto h-full">
           {/* Welcome Message - Show when no messages */}
           {messages.length === 0 && !isLoading ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-4">
-              {/* Agent Icon with Animated Gradient */}
-              <div 
-                className="relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-[42%] animate-gradient-shift mb-6"
-                style={{
-                  background: 'linear-gradient(135deg, #0039b4 0%, #1e40af 25%, #3b82f6 50%, #0039b4 75%, #1e3a8a 100%)',
-                  backgroundSize: '400% 400%',
-                }}
-              >
-                <div className="absolute inset-1.5 rounded-[40%] bg-white/20 backdrop-blur-sm" />
-                <div className="relative z-10">
-                  {hasImage ? (
-                    <Image
-                      src={iconImages[agent.iconType]}
-                      alt={agent.name}
-                      width={56}
-                      height={56}
-                      className="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-lg"
-                    />
-                  ) : (
-                    <FallbackIcon className="w-12 h-12 sm:w-14 sm:h-14 text-white drop-shadow-lg" />
-                  )}
-                </div>
-              </div>
-
-              {/* Welcome Text */}
-              <div className="mb-8">
-                <h2 className="text-xl sm:text-2xl font-bold text-[#1e293b] mb-2">
-                  سلام! من {agent.name} هستم
+              {/* Welcome Text - No logo */}
+              <div className="mb-10">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1e293b] mb-3">
+                  سلام! من <span className="text-[#0039b4]">{agent.name}</span> هستم
                 </h2>
                 <p className="text-sm sm:text-base text-[#64748b] max-w-md leading-relaxed">
                   {agent.description}
                 </p>
               </div>
 
-              {/* Suggested Prompts */}
-              <div className="w-full max-w-lg">
-                <div className="flex items-center justify-center gap-2 mb-4 text-[#64748b]">
-                  <HiSparkles className="w-4 h-4" />
-                  <span className="text-xs font-medium">پیشنهادات برای شروع</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+              {/* Suggested Prompts - With color and icon */}
+              <div className="w-full max-w-xl">
+                <p className="text-xs text-[#94a3b8] mb-4">
+                  می‌توانید یکی از سوالات زیر را بپرسید:
+                </p>
+                <div className="space-y-2.5">
                   {suggestedPrompts.map((prompt, index) => (
                     <button
                       key={index}
                       onClick={() => handleSend(prompt)}
                       className="
-                        group flex items-center gap-2 p-3 sm:p-4
-                        bg-white/60 hover:bg-white/80
-                        border border-white/50 hover:border-[#0039b4]/20
-                        rounded-xl sm:rounded-2xl
-                        text-right text-xs sm:text-sm text-[#1e293b]
+                        group w-full flex items-center gap-3 text-right px-4 py-3.5
+                        bg-[#E7EEFF]/30 hover:bg-[#E7EEFF]/60
+                        border border-[#0039b4]/10 hover:border-[#0039b4]/30
+                        rounded-xl
+                        text-sm text-[#1e293b] hover:text-[#0039b4]
                         transition-all duration-200
-                        hover:shadow-[0_4px_16px_rgba(0,57,180,0.1)]
-                        hover:scale-[1.02]
+                        hover:shadow-[0_2px_12px_rgba(0,57,180,0.1)]
                       "
                     >
-                      <HiLightBulb className="w-4 h-4 text-[#0039b4] flex-shrink-0 group-hover:scale-110 transition-transform" />
-                      <span className="flex-1 line-clamp-2">{prompt}</span>
+                      <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-[#0039b4]/10 flex items-center justify-center group-hover:bg-[#0039b4]/20 transition-colors">
+                        <HiOutlineChat className="w-4 h-4 text-[#0039b4]" />
+                      </div>
+                      <span className="flex-1">{prompt}</span>
                     </button>
                   ))}
                 </div>
@@ -242,7 +214,7 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
         </div>
       </div>
 
-      {/* Input Area - Width matches message width */}
+      {/* Input Area */}
       <div className="border-t border-white/20 px-9 lg:px-12 py-4 bg-white/30 backdrop-blur-sm">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-3">
@@ -270,7 +242,7 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
             <Button
               type="primary"
               onClick={() => handleSend()}
-              disabled={!inputValue.trim() || isLoading}
+              disabled={isDisabled}
               icon={<HiPaperAirplane
                 className={`
                   w-5 h-5
@@ -278,15 +250,17 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
                   ${inputValue.trim() ? '-rotate-90' : 'rotate-0'}
                 `}
               />}
-              className="
+              className={`
                 !flex !items-center !justify-center
                 !w-12 !h-12 !rounded-xl
-                !bg-[#0039b4] !border-[#0039b4]
                 !transition-all !duration-200
-                !shadow-sm hover:!shadow-md
-                hover:!bg-[#002d8f]
-                disabled:!bg-[#94a3b8] disabled:!border-[#94a3b8]
-              "
+                !shadow-sm
+                ${isDisabled 
+                  ? '!bg-[#cbd5e1] !border-[#cbd5e1] !cursor-default hover:!bg-[#cbd5e1] hover:!border-[#cbd5e1] hover:!shadow-sm' 
+                  : '!bg-[#0039b4] !border-[#0039b4] hover:!bg-[#002d8f] hover:!shadow-md'
+                }
+              `}
+              style={isDisabled ? { cursor: 'default' } : undefined}
               aria-label="Send message"
             />
           </div>
