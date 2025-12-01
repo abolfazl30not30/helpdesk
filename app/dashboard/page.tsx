@@ -73,7 +73,7 @@ export default function Dashboard() {
           <Header />
 
           {/* Main Content - Fills remaining space */}
-          <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-4 overflow-hidden">
+          <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-5 sm:py-6 overflow-hidden">
             <div className="flex gap-4 lg:gap-6 h-full">
               {/* Sidebar - Chat History */}
               <aside className="hidden lg:block w-[340px] flex-shrink-0 h-full">

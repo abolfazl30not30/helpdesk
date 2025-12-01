@@ -26,7 +26,7 @@ export default function Header() {
 
         {/* Title - Consistent weight */}
         <h1 className="text-sm sm:text-base text-[#1e293b] font-medium flex-1 text-right truncate">
-          راهنمای هوشمند سازمان پتروشیمی مارون
+          راهنمای هوشمند سازمانی پتروشیمی مارون
         </h1>
 
         {/* Back Button - Only on chat pages, desktop only (left side in RTL) */}
