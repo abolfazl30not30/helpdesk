@@ -1,14 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { 
   HiDotsVertical,
-  HiDocumentText,
-  HiTable,
-  HiPresentationChartBar,
-  HiChartBar,
-  HiDatabase,
-  HiMail,
   HiBookOpen,
   HiUserGroup
 } from 'react-icons/hi';
@@ -21,6 +16,16 @@ interface ChatHistoryItemProps {
   onRename: (id: string) => void;
   onDelete: (id: string) => void;
 }
+
+// Map icon types to image paths
+const iconImages: Record<string, string> = {
+  word: '/agent-icon/word.png',
+  powerpoint: '/agent-icon/powerpoint.png',
+  powerbi: '/agent-icon/Power-BI.png',
+  access: '/agent-icon/access.png',
+  excel: '/agent-icon/excel.png',
+  outlook: '/agent-icon/outlook.png',
+};
 
 export default function ChatHistoryItem({
   item,
@@ -43,30 +48,21 @@ export default function ChatHistoryItem({
     },
   ];
 
-  const getIcon = () => {
+  const hasImage = item.agentAvatar in iconImages;
+
+  // Fallback icons for agents without custom logos
+  const getFallbackIcon = () => {
     switch (item.agentAvatar) {
-      case 'word':
-        return HiDocumentText;
-      case 'excel':
-        return HiTable;
-      case 'powerpoint':
-        return HiPresentationChartBar;
-      case 'powerbi':
-        return HiChartBar;
-      case 'access':
-        return HiDatabase;
-      case 'outlook':
-        return HiMail;
       case 'onenote':
         return HiBookOpen;
       case 'teams':
         return HiUserGroup;
       default:
-        return HiDocumentText;
+        return HiBookOpen;
     }
   };
 
-  const IconComponent = getIcon();
+  const FallbackIcon = getFallbackIcon();
 
   return (
     <div
@@ -79,22 +75,29 @@ export default function ChatHistoryItem({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
+      {/* Agent Icon - Monochrome */}
       <div
         className={`
-          flex items-center justify-center w-7 h-7 rounded-lg
-          ${
-            item.isActive
-              ? 'bg-[#0039b4]/10'
-              : 'bg-[#E7EEFF]/50'
-          }
+          flex items-center justify-center w-7 h-7 rounded-lg flex-shrink-0
+          ${item.isActive ? 'bg-[#0039b4]/10' : 'bg-[#E7EEFF]/50'}
           transition-all duration-200 ease-out
         `}
       >
-        <IconComponent
-          className={`w-3.5 h-3.5 ${
-            item.isActive ? 'text-[#0039b4]' : 'text-[#64748b]'
-          }`}
-        />
+        {hasImage ? (
+          <Image
+            src={iconImages[item.agentAvatar]}
+            alt=""
+            width={16}
+            height={16}
+            className="w-4 h-4 object-contain monochrome-blue"
+          />
+        ) : (
+          <FallbackIcon
+            className={`w-3.5 h-3.5 ${
+              item.isActive ? 'text-[#0039b4]' : 'text-[#64748b]'
+            }`}
+          />
+        )}
       </div>
 
       <p className="flex-1 text-[13px] text-[#334155] text-right truncate leading-tight">

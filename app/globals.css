@@ -361,3 +361,8 @@ body[style*="padding-right"] {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Monochrome blue filter for logos */
+.monochrome-blue {
+  filter: grayscale(1) brightness(0.80) sepia(1) hue-rotate(190deg) saturate(4);
+}
