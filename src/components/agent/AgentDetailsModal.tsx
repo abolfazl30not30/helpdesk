@@ -1,14 +1,35 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Modal, Button } from 'antd';
-import { HiFolder, HiBriefcase, HiLightningBolt, HiX, HiCheckCircle } from 'react-icons/hi';
+import { 
+  HiX, 
+  HiCheckCircle,
+  HiDocumentText,
+  HiTable,
+  HiPresentationChartBar,
+  HiChartBar,
+  HiDatabase,
+  HiMail,
+  HiBookOpen,
+  HiUserGroup
+} from 'react-icons/hi';
 import { useDashboardStore } from '@/src/store/dashboardStore';
 import { AGENTS_MOCK } from '@/src/data/mockData';
 
 export default function AgentDetailsModal() {
   const router = useRouter();
   const { selectedAgentId, closeAgentModal } = useDashboardStore();
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect mobile screen
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const agent = AGENTS_MOCK.find((a) => a.id === selectedAgentId);
 
@@ -19,17 +40,28 @@ export default function AgentDetailsModal() {
     }
   };
 
+  // Synced icons matching AgentCard
   const getIcon = () => {
-    if (!agent) return HiFolder;
+    if (!agent) return HiDocumentText;
     switch (agent.iconType) {
-      case 'folder':
-        return HiFolder;
-      case 'briefcase':
-        return HiBriefcase;
-      case 'ai':
-        return HiLightningBolt;
+      case 'word':
+        return HiDocumentText;
+      case 'excel':
+        return HiTable;
+      case 'powerpoint':
+        return HiPresentationChartBar;
+      case 'powerbi':
+        return HiChartBar;
+      case 'access':
+        return HiDatabase;
+      case 'outlook':
+        return HiMail;
+      case 'onenote':
+        return HiBookOpen;
+      case 'teams':
+        return HiUserGroup;
       default:
-        return HiFolder;
+        return HiDocumentText;
     }
   };
 
@@ -40,85 +72,137 @@ export default function AgentDetailsModal() {
       open={!!selectedAgentId}
       onCancel={closeAgentModal}
       footer={null}
-      closeIcon={<HiX className="w-6 h-6 text-[#64748b]" />}
-      centered
-      width={1000}
+      closable={false}
+      centered={!isMobile}
+      destroyOnClose
+      width={isMobile ? '100%' : 900}
       className="agent-modal"
+      getContainer={false}
       styles={{
+        mask: {
+          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        },
         content: {
-          borderRadius: '24px',
+          borderRadius: isMobile ? '0' : '24px',
           overflow: 'hidden',
           padding: 0,
+          maxHeight: isMobile ? '100vh' : '90vh',
+          height: isMobile ? '100vh' : 'auto',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
         },
         body: {
           padding: 0,
           height: '100%',
+          overflow: 'auto',
+        },
+        wrapper: {
+          overflow: 'hidden',
         },
       }}
-      style={{ top: 0 }}
+      style={{ 
+        top: isMobile ? 0 : undefined,
+        margin: isMobile ? 0 : undefined,
+        maxWidth: isMobile ? '100vw' : undefined,
+        paddingBottom: 0,
+      }}
     >
       {agent && (
-        <div className="flex flex-col md:flex-row-reverse bg-white h-full md:h-auto">
-          <div className="md:w-1/3 bg-gradient-to-br from-[#E7EEFF]/50 to-[#E7EEFF] flex items-center justify-center p-8 md:p-12">
-            <div className="flex items-center justify-center w-32 h-32 md:w-40 md:h-40 rounded-full bg-white/50 backdrop-blur-sm">
-              <IconComponent className="w-16 h-16 md:w-20 md:h-20 text-[#0b2d87]" />
+        <div className="flex flex-col md:flex-row-reverse bg-white h-full min-h-full relative">
+          {/* Custom Close Button - positioned absolute */}
+          <button
+            onClick={closeAgentModal}
+            className="absolute top-4 left-4 z-50 flex items-center justify-center w-9 h-9 rounded-full bg-white/90 hover:bg-white transition-all duration-200 shadow-md hover:shadow-lg"
+          >
+            <HiX className="w-5 h-5 text-[#64748b]" />
+          </button>
+
+          {/* Animated Gradient Header with Icon */}
+          <div 
+            className="md:w-2/5 relative overflow-hidden flex items-center justify-center p-8 md:p-12 min-h-[200px] md:min-h-0 animate-gradient-shift"
+            style={{
+              background: 'linear-gradient(135deg, #0039b4 0%, #1e40af 25%, #3b82f6 50%, #0039b4 75%, #1e3a8a 100%)',
+              backgroundSize: '400% 400%',
+            }}
+          >
+            {/* Animated background overlay */}
+            <div 
+              className="absolute inset-0 opacity-30"
+              style={{
+                background: 'radial-gradient(circle at 30% 70%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255,255,255,0.2) 0%, transparent 40%)',
+              }}
+            />
+            
+            {/* Glassmorphism Squircle with White Icon */}
+            <div className="relative z-10 flex items-center justify-center w-28 h-28 md:w-36 md:h-36 rounded-[42%] bg-white/20 backdrop-blur-md border border-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.15)]">
+              <IconComponent className="w-14 h-14 md:w-16 md:h-16 text-white drop-shadow-lg" />
             </div>
           </div>
 
-          <div className="md:w-2/3 p-8 md:p-12 flex flex-col pb-24 md:pb-12">
-            <div className="flex-1">
-              <div className="inline-block px-4 py-1.5 rounded-full bg-[#E7EEFF] mb-4">
-                <span className="text-sm font-medium text-[#0b2d87]">
+          {/* Content Section */}
+          <div className="md:w-3/5 p-6 md:p-10 flex flex-col flex-1 overflow-auto">
+            <div className="flex-1 pb-20 md:pb-0">
+              {/* Category Badge - with margin top for close button space on mobile */}
+              <div className="inline-block px-3 py-1 rounded-full bg-[#E7EEFF] mb-4 mt-8 md:mt-0">
+                <span className="text-xs font-medium text-[#0039b4]">
                   {agent.category}
                 </span>
               </div>
 
-              <h2 className="text-2xl font-bold text-[#1e293b] mb-4 text-right">
+              {/* Agent Name */}
+              <h2 className="text-xl md:text-2xl font-bold text-[#1e293b] mb-3 text-right">
                 {agent.name}
               </h2>
 
-              <p className="text-base text-[#64748b] leading-relaxed mb-6 text-right">
+              {/* Description */}
+              <p className="text-sm md:text-base text-[#64748b] leading-relaxed mb-6 text-right">
                 {agent.extendedDescription}
               </p>
 
-              <div className="mb-8">
-                <h3 className="text-base font-semibold text-[#1e293b] mb-4 text-right">
+              {/* Key Features */}
+              <div className="mb-6">
+                <h3 className="text-sm md:text-base font-semibold text-[#1e293b] mb-3 text-right">
                   ویژگی‌های کلیدی
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2.5" dir="rtl">
                   {agent.keyFeatures.map((feature, index) => (
-                    <div key={index} className="flex items-start gap-3">
-                      <div className="flex-1 text-right">
-                        <p className="text-[#64748b]">{feature}</p>
+                    <div key={index} className="flex items-center gap-2.5">
+                      <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#0039b4]/10 flex-shrink-0">
+                        <HiCheckCircle className="w-3.5 h-3.5 text-[#0039b4]" />
                       </div>
-                      <HiCheckCircle className="w-5 h-5 text-[#0b2d87] mt-0.5 flex-shrink-0" />
+                      <p className="text-sm text-[#64748b] flex-1">{feature}</p>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            <div className="fixed md:static bottom-0 left-0 right-0 p-6 md:p-0 bg-white md:bg-transparent border-t md:border-t-0 border-[#64748b]/10 md:flex md:justify-start">
+            {/* Desktop Button */}
+            <div className="hidden md:block">
               <Button
                 type="primary"
                 size="large"
                 onClick={handleStartChat}
-                className="
-                  !w-full md:!w-auto
-                  !px-8 !py-3 !rounded-2xl
-                  !font-medium
-                  !transition-all !duration-300 !ease-in-out
-                  hover:!shadow-lg
-                "
+                className="!px-8 !py-3 !h-auto !rounded-xl !font-medium !text-base !bg-[#0039b4] !border-[#0039b4] !transition-all !duration-300 !ease-out hover:!bg-[#002d8f] hover:!border-[#002d8f] hover:!shadow-[0_8px_24px_rgba(0,57,180,0.3)] active:!scale-[0.98]"
               >
                 شروع گفتگو
               </Button>
             </div>
+          </div>
+
+          {/* Mobile Fixed Bottom Button */}
+          <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-sm border-t border-[#e2e8f0] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-50">
+            <Button
+              type="primary"
+              size="large"
+              onClick={handleStartChat}
+              className="!w-full !py-3 !h-auto !rounded-xl !font-medium !text-base !bg-[#0039b4] !border-[#0039b4] !transition-all !duration-300 !ease-out hover:!bg-[#002d8f] hover:!border-[#002d8f] active:!scale-[0.98]"
+            >
+              شروع گفتگو
+            </Button>
           </div>
         </div>
       )}
     </Modal>
   );
 }
-
-
