@@ -121,7 +121,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex" dir="rtl">
+    <div className="h-screen flex overflow-hidden fixed inset-0" dir="rtl">
       {/* Right Side - Login Form */}
       <div className="w-full lg:w-2/5 flex items-center justify-center p-4 sm:p-6 lg:p-12 bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9]">
         {/* Glassmorphism Card */}
@@ -163,43 +163,49 @@ export default function LoginPage() {
           </p>
 
           {step === 'phone' ? (
-            <div className="space-y-5 sm:space-y-6">
-              <input
-                type="tel"
-                placeholder="0912-345-6789"
-                value={phoneNumber}
-                onChange={handlePhoneChange}
-                onKeyDown={(e) => e.key === 'Enter' && handleSendOTP()}
-                className="
-                  w-full px-4 py-3 sm:py-3.5 text-left
-                  bg-white border border-[#e2e8f0]
-                  rounded-xl text-base text-[#1e293b]
-                  placeholder:text-[#94a3b8]
-                  outline-none
-                  transition-all duration-200
-                  focus:border-[#0039b4] focus:ring-2 focus:ring-[#0039b4]/10
-                  focus:shadow-[0_0_0_4px_rgba(0,57,180,0.08)]
-                  hover:border-[#cbd5e1]
-                "
-                style={{ direction: 'ltr' }}
-              />
+            <div className="space-y-6">
+              {/* Phone Input */}
+              <div>
+                <input
+                  type="tel"
+                  placeholder="0912-345-6789"
+                  value={phoneNumber}
+                  onChange={handlePhoneChange}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendOTP()}
+                  className="
+                    w-full px-4 py-3 sm:py-3.5 text-left
+                    bg-white border border-[#e2e8f0]
+                    rounded-xl text-base text-[#1e293b]
+                    placeholder:text-[#94a3b8]
+                    outline-none
+                    transition-all duration-200
+                    focus:border-[#0039b4] focus:ring-2 focus:ring-[#0039b4]/10
+                    focus:shadow-[0_0_0_4px_rgba(0,57,180,0.08)]
+                    hover:border-[#cbd5e1]
+                  "
+                  style={{ direction: 'ltr' }}
+                />
+              </div>
 
-              <Button
-                type="primary"
-                size="large"
-                block
-                loading={isLoading}
-                onClick={handleSendOTP}
-                disabled={getRawPhoneNumber(phoneNumber).length < 10}
-                className="
-                  !h-11 sm:!h-12 !text-base !font-medium !rounded-xl
-                  !shadow-[0_4px_14px_rgba(0,57,180,0.25)]
-                  hover:!shadow-[0_6px_20px_rgba(0,57,180,0.35)]
-                  !transition-all !duration-200
-                "
-              >
-                دریافت کد تایید
-              </Button>
+              {/* Submit Button */}
+              <div>
+                <Button
+                  type="primary"
+                  size="large"
+                  block
+                  loading={isLoading}
+                  onClick={handleSendOTP}
+                  disabled={getRawPhoneNumber(phoneNumber).length < 10}
+                  className="
+                    !h-11 sm:!h-12 !text-base !font-medium !rounded-xl
+                    !shadow-[0_4px_14px_rgba(0,57,180,0.25)]
+                    hover:!shadow-[0_6px_20px_rgba(0,57,180,0.35)]
+                    !transition-all !duration-200
+                  "
+                >
+                  دریافت کد تایید
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="space-y-5 sm:space-y-6">
