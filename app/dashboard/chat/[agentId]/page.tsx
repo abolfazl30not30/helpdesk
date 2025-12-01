@@ -1,10 +1,17 @@
 'use client';
 
+import { useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import Header from '@/src/components/layout/Header';
 import ChatSidebar from '@/src/components/chat/ChatSidebar';
 import ChatArea from '@/src/components/chat/ChatArea';
 import MobileChatSidebar from '@/src/components/mobile/MobileChatSidebar';
 import { AGENTS_MOCK, MOCK_CHAT_CONVERSATIONS } from '@/src/data/mockData';
+
+const Aurora = dynamic(
+  () => import('@/src/components/common/Aurora'),
+  { ssr: false }
+);
 
 interface ChatPageProps {
   params: { agentId: string };
@@ -12,13 +19,14 @@ interface ChatPageProps {
 
 export default function ChatPage({ params }: ChatPageProps) {
   const { agentId } = params;
+  const auroraColors = useMemo(() => ['#dde8ff', '#b0dbfb', '#437cf9'], []);
 
   const agent = AGENTS_MOCK.find((a) => a.id === agentId);
   const conversation = MOCK_CHAT_CONVERSATIONS.find((c) => c.agentId === agentId);
 
   if (!agent) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center">
+      <div className="h-screen bg-[#f8fafc] flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-xl font-bold text-[#1e293b] mb-2">متخصص یافت نشد</h1>
           <p className="text-[#64748b]">متخصص مورد نظر وجود ندارد</p>
@@ -30,44 +38,62 @@ export default function ChatPage({ params }: ChatPageProps) {
   const initialMessages = conversation?.messages || [];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] overflow-hidden" dir="rtl">
-      <Header />
+    <div className="h-screen bg-[#f8fafc] overflow-hidden relative flex flex-col" dir="rtl">
+      {/* Aurora Background Animation - Rotated 180deg to appear at bottom */}
+      <div className="fixed inset-0 pointer-events-none z-0 rotate-180">
+        <Aurora
+          colorStops={auroraColors}
+          blend={0.75}
+          opacity={0.7}
+          amplitude={1.0}
+          speed={1.3}
+        />
+      </div>
 
-      <main className="max-w-[1600px] mx-auto px-6 lg:px-12 pb-12">
-        <div className="flex gap-6 h-[calc(100vh-120px)]">
-          <aside className="hidden lg:block w-[340px] flex-shrink-0">
-            <div
-              className="
-                h-full
-                bg-white/70
-                backdrop-blur-md
-                border border-[#64748b]/10
-                shadow-[0_8px_30px_rgb(0,0,0,0.04)]
-                rounded-3xl
-                overflow-hidden
-              "
-            >
-              <ChatSidebar agent={agent} />
-            </div>
-          </aside>
+      {/* Content Layer - Full height flex column */}
+      <div className="relative z-10 flex flex-col h-full">
+        {/* Header - Fixed height */}
+        <Header />
 
-          <div className="flex-1 overflow-hidden">
-            <div
-              className="
-                h-full
-                bg-white/70
-                backdrop-blur-md
-                border border-[#64748b]/10
-                shadow-[0_8px_30px_rgb(0,0,0,0.04)]
-                rounded-3xl
-                overflow-hidden
-              "
-            >
-              <ChatArea agent={agent} initialMessages={initialMessages} />
+        {/* Main Content - Fills remaining space */}
+        <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-4 overflow-hidden">
+          <div className="flex gap-4 lg:gap-6 h-full">
+            {/* Sidebar - Chat History */}
+            <aside className="hidden lg:block w-[340px] flex-shrink-0 h-full">
+              <div
+                className="
+                  h-full
+                  bg-white/50
+                  backdrop-blur-xl
+                  border border-white/40
+                  shadow-[0_8px_32px_rgba(0,0,0,0.06)]
+                  rounded-3xl
+                  overflow-hidden
+                "
+              >
+                <ChatSidebar agent={agent} />
+              </div>
+            </aside>
+
+            {/* Main Content - Chat Area */}
+            <div className="flex-1 h-full overflow-hidden">
+              <div
+                className="
+                  h-full
+                  bg-white/50
+                  backdrop-blur-xl
+                  border border-white/40
+                  shadow-[0_8px_32px_rgba(0,0,0,0.06)]
+                  rounded-3xl
+                  overflow-hidden
+                "
+              >
+                <ChatArea agent={agent} initialMessages={initialMessages} />
+              </div>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
 
       <MobileChatSidebar agent={agent} />
     </div>

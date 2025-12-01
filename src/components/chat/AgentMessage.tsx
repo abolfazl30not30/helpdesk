@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { HiThumbUp, HiThumbDown, HiRefresh, HiFolder, HiBriefcase, HiLightningBolt } from 'react-icons/hi';
-import { Button } from 'antd';
+import { HiThumbUp, HiThumbDown, HiOutlineRefresh } from 'react-icons/hi';
+import { Button, Tooltip } from 'antd';
 import { ChatMessage, Agent } from '@/src/data/mockData';
 
 interface AgentMessageProps {
@@ -13,7 +13,7 @@ interface AgentMessageProps {
   onUpdate?: (messageId: string) => void;
 }
 
-export default function AgentMessage({ message, agent, onLike, onDislike, onUpdate }: AgentMessageProps) {
+export default function AgentMessage({ message, onLike, onDislike, onUpdate }: AgentMessageProps) {
   const [showTime, setShowTime] = useState(false);
 
   const formatTime = (date: Date) => {
@@ -41,88 +41,76 @@ export default function AgentMessage({ message, agent, onLike, onDislike, onUpda
     }
   };
 
-  const getIcon = () => {
-    switch (agent.iconType) {
-      case 'folder':
-        return HiFolder;
-      case 'briefcase':
-        return HiBriefcase;
-      case 'ai':
-        return HiLightningBolt;
-      default:
-        return HiFolder;
-    }
-  };
-
-  const IconComponent = getIcon();
-
   return (
-    <div className="flex justify-start mb-4 animate-fade-in">
-      <div className="flex gap-3 max-w-[75%] lg:max-w-[60%]">
-        <div className="flex-1">
-          <div
-            className="relative group"
-            onMouseEnter={() => setShowTime(true)}
-            onMouseLeave={() => setShowTime(false)}
-          >
-            <div className="text-[#1e293b] text-sm leading-relaxed whitespace-pre-wrap mb-2">
-              {message.content}
+    <div className="flex justify-start mb-6 animate-fade-in">
+      <div className="max-w-[80%] lg:max-w-[70%]">
+        <div
+          className="relative group"
+          onMouseEnter={() => setShowTime(true)}
+          onMouseLeave={() => setShowTime(false)}
+        >
+          {/* Time shown above message on hover */}
+          {showTime && (
+            <div className="absolute -top-6 right-0 text-xs text-[#64748b] animate-fade-in whitespace-nowrap">
+              {formatTime(message.timestamp)}
             </div>
-            {showTime && (
-              <div className="absolute -bottom-7 right-0 text-xs text-[#64748b] animate-fade-in">
-                {formatTime(message.timestamp)}
-              </div>
-            )}
+          )}
+          {/* Message content - No bubble, just text */}
+          <div className="text-[#1e293b] text-sm leading-relaxed whitespace-pre-wrap mb-3">
+            {message.content}
           </div>
-          <div className="flex gap-2 mt-5">
+        </div>
+        
+        {/* Action Buttons with Tooltips */}
+        <div className="flex gap-1.5">
+          <Tooltip title="پسندیدم" placement="bottom">
             <Button
               type="text"
               onClick={() => onLike?.(message.id)}
-              icon={<HiThumbUp className="w-4 h-4" />}
+              icon={<HiThumbUp className="w-3.5 h-3.5" />}
               className={`
-                !flex !items-center !justify-center !w-8 !h-8 !rounded-lg
+                !flex !items-center !justify-center !w-7 !h-7 !rounded-lg
                 !transition-all !duration-200
-                !p-0 !bg-transparent !border-none !shadow-none
+                !p-0 !bg-transparent !border-none !shadow-none !min-w-0
                 ${message.liked
-                  ? '!bg-[#E7EEFF] !text-[#0b2d87]'
-                  : '!bg-[#f8fafc] !text-[#64748b] hover:!bg-[#E7EEFF] hover:!text-[#0b2d87]'
+                  ? '!bg-[#E7EEFF] !text-[#0039b4]'
+                  : '!text-[#94a3b8] hover:!bg-[#E7EEFF] hover:!text-[#0039b4]'
                 }
               `}
-              aria-label="Like"
             />
+          </Tooltip>
+          <Tooltip title="نپسندیدم" placement="bottom">
             <Button
               type="text"
               onClick={() => onDislike?.(message.id)}
-              icon={<HiThumbDown className="w-4 h-4" />}
+              icon={<HiThumbDown className="w-3.5 h-3.5" />}
               className={`
-                !flex !items-center !justify-center !w-8 !h-8 !rounded-lg
+                !flex !items-center !justify-center !w-7 !h-7 !rounded-lg
                 !transition-all !duration-200
-                !p-0 !bg-transparent !border-none !shadow-none
+                !p-0 !bg-transparent !border-none !shadow-none !min-w-0
                 ${message.disliked
-                  ? '!bg-[#E7EEFF] !text-[#0b2d87]'
-                  : '!bg-[#f8fafc] !text-[#64748b] hover:!bg-[#E7EEFF] hover:!text-[#0b2d87]'
+                  ? '!bg-[#E7EEFF] !text-[#0039b4]'
+                  : '!text-[#94a3b8] hover:!bg-[#E7EEFF] hover:!text-[#0039b4]'
                 }
               `}
-              aria-label="Dislike"
             />
+          </Tooltip>
+          <Tooltip title="بازسازی پاسخ" placement="bottom">
             <Button
               type="text"
               onClick={() => onUpdate?.(message.id)}
-              icon={<HiRefresh className="w-4 h-4" />}
+              icon={<HiOutlineRefresh className="w-3.5 h-3.5" />}
               className="
-                !flex !items-center !justify-center !w-8 !h-8 !rounded-lg
-                !bg-[#f8fafc] !text-[#64748b]
-                hover:!bg-[#E7EEFF] hover:!text-[#0b2d87]
+                !flex !items-center !justify-center !w-7 !h-7 !rounded-lg
+                !text-[#94a3b8]
+                hover:!bg-[#E7EEFF] hover:!text-[#0039b4]
                 !transition-all !duration-200
-                !p-0 !border-none !shadow-none
+                !p-0 !border-none !shadow-none !min-w-0
               "
-              aria-label="Update"
             />
-          </div>
+          </Tooltip>
         </div>
       </div>
     </div>
   );
 }
-
-
