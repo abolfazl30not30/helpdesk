@@ -1,7 +1,7 @@
 'use client';
 
 import { Renderer, Program, Mesh, Color, Triangle } from 'ogl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 
 const vertexShader = `
 attribute vec2 uv;
@@ -63,21 +63,30 @@ export default function Iridescence({
 }: IridescenceProps) {
   const ctnDom = useRef<HTMLDivElement>(null);
   const mousePos = useRef({ x: 0.5, y: 0.5 });
+  const rendererRef = useRef<Renderer | null>(null);
+  const programRef = useRef<Program | null>(null);
+  const animateIdRef = useRef<number>(0);
+
+  // Memoize color to prevent unnecessary re-renders
+  const colorKey = useMemo(() => color.join(','), [color]);
 
   useEffect(() => {
     if (!ctnDom.current) return;
     const ctn = ctnDom.current;
+    
+    // Parse color from memoized key
+    const colorValues = colorKey.split(',').map(Number) as [number, number, number];
+    
     const renderer = new Renderer();
+    rendererRef.current = renderer;
     const gl = renderer.gl;
     gl.clearColor(1, 1, 1, 1);
-
-    let program: Program;
 
     function resize() {
       const scale = 1;
       renderer.setSize(ctn.offsetWidth * scale, ctn.offsetHeight * scale);
-      if (program) {
-        program.uniforms.uResolution.value = new Color(
+      if (programRef.current) {
+        programRef.current.uniforms.uResolution.value = new Color(
           gl.canvas.width,
           gl.canvas.height,
           gl.canvas.width / gl.canvas.height
@@ -88,12 +97,12 @@ export default function Iridescence({
     resize();
 
     const geometry = new Triangle(gl);
-    program = new Program(gl, {
+    const program = new Program(gl, {
       vertex: vertexShader,
       fragment: fragmentShader,
       uniforms: {
         uTime: { value: 0 },
-        uColor: { value: new Color(...color) },
+        uColor: { value: new Color(...colorValues) },
         uResolution: {
           value: new Color(gl.canvas.width, gl.canvas.height, gl.canvas.width / gl.canvas.height)
         },
@@ -102,16 +111,16 @@ export default function Iridescence({
         uSpeed: { value: speed }
       }
     });
+    programRef.current = program;
 
     const mesh = new Mesh(gl, { geometry, program });
-    let animateId: number;
 
     function update(t: number) {
-      animateId = requestAnimationFrame(update);
+      animateIdRef.current = requestAnimationFrame(update);
       program.uniforms.uTime.value = t * 0.001;
       renderer.render({ scene: mesh });
     }
-    animateId = requestAnimationFrame(update);
+    animateIdRef.current = requestAnimationFrame(update);
     ctn.appendChild(gl.canvas);
 
     function handleMouseMove(e: MouseEvent) {
@@ -127,16 +136,17 @@ export default function Iridescence({
     }
 
     return () => {
-      cancelAnimationFrame(animateId);
+      cancelAnimationFrame(animateIdRef.current);
       window.removeEventListener('resize', resize);
       if (mouseReact) {
         ctn.removeEventListener('mousemove', handleMouseMove);
       }
-      ctn.removeChild(gl.canvas);
+      if (ctn.contains(gl.canvas)) {
+        ctn.removeChild(gl.canvas);
+      }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [color, speed, amplitude, mouseReact]);
+  }, [colorKey, speed, amplitude, mouseReact]);
 
   return <div ref={ctnDom} className={`w-full h-full ${className}`} />;
 }
-

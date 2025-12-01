@@ -2,7 +2,7 @@ import type { ThemeConfig } from "antd";
 
 const theme: ThemeConfig = {
     token: {
-        colorPrimary: "#0b2d87",
+        colorPrimary: "#0039b4",
         colorPrimaryHover: "#E7EEFF",
         colorPrimaryActive: "#0a2670",
         colorBgBase: "#f8fafc",
@@ -22,12 +22,12 @@ const theme: ThemeConfig = {
     },
     components: {
         Button: {
-            colorPrimary: "#0b2d87",
+            colorPrimary: "#0039b4",
             colorPrimaryHover: "#0a2670",
             colorPrimaryActive: "#091f5a",
             primaryColor: "#FFFFFF",
-            defaultBorderColor: "#0b2d87",
-            defaultColor: "#0b2d87",
+            defaultBorderColor: "#0039b4",
+            defaultColor: "#0039b4",
         },
         Modal: {
             borderRadiusLG: 24,
