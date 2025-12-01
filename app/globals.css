@@ -244,11 +244,29 @@ body[style*="padding-right"] {
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 
@@ -262,7 +280,15 @@ body[style*="padding-right"] {
 }
 
 .animate-fade-in {
-  animation: fade-in 0.3s ease-out;
+  animation: fade-in 0.5s ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fade-out {
+  animation: fade-out 0.4s ease-in forwards;
 }
 
 .animate-bounce-dot {
@@ -284,4 +310,54 @@ body[style*="padding-right"] {
 
 .animate-gradient-shift {
   animation: gradient-shift 8s ease infinite;
+}
+
+/* Skeleton shimmer animation */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(231, 238, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.9) 20%,
+    rgba(231, 238, 255, 0.5) 40%,
+    rgba(231, 238, 255, 0.5) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+/* Staggered skeleton animation delays */
+.skeleton-shimmer:nth-child(1) { animation-delay: 0s; }
+.skeleton-shimmer:nth-child(2) { animation-delay: 0.1s; }
+.skeleton-shimmer:nth-child(3) { animation-delay: 0.2s; }
+.skeleton-shimmer:nth-child(4) { animation-delay: 0.3s; }
+.skeleton-shimmer:nth-child(5) { animation-delay: 0.4s; }
+.skeleton-shimmer:nth-child(6) { animation-delay: 0.5s; }
+
+/* Smooth crossfade for skeleton transitions */
+.skeleton-container {
+  transition: opacity 0.4s ease-out;
+}
+
+.skeleton-container.fade-out {
+  opacity: 0;
+}
+
+.content-container {
+  opacity: 0;
+  transition: opacity 0.5s ease-out 0.1s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  transform: translateY(8px);
+}
+
+.content-container.fade-in {
+  opacity: 1;
+  transform: translateY(0);
 }
