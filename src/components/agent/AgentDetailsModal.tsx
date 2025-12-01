@@ -2,21 +2,26 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { Modal, Button } from 'antd';
 import { 
   HiX, 
   HiCheckCircle,
-  HiDocumentText,
-  HiTable,
-  HiPresentationChartBar,
-  HiChartBar,
-  HiDatabase,
-  HiMail,
   HiBookOpen,
   HiUserGroup
 } from 'react-icons/hi';
 import { useDashboardStore } from '@/src/store/dashboardStore';
 import { AGENTS_MOCK } from '@/src/data/mockData';
+
+// Map icon types to image paths (synced with AgentCard)
+const iconImages: Record<string, string> = {
+  word: '/agent-icon/word.png',
+  powerpoint: '/agent-icon/powerpoint.png',
+  powerbi: '/agent-icon/Power-BI.png',
+  access: '/agent-icon/access.png',
+  excel: '/agent-icon/excel.png',
+  outlook: '/agent-icon/outlook.png',
+};
 
 export default function AgentDetailsModal() {
   const router = useRouter();
@@ -40,32 +45,22 @@ export default function AgentDetailsModal() {
     }
   };
 
-  // Synced icons matching AgentCard
-  const getIcon = () => {
-    if (!agent) return HiDocumentText;
+  const hasImage = agent && agent.iconType in iconImages;
+
+  // Fallback icons for agents without custom logos
+  const getFallbackIcon = () => {
+    if (!agent) return HiBookOpen;
     switch (agent.iconType) {
-      case 'word':
-        return HiDocumentText;
-      case 'excel':
-        return HiTable;
-      case 'powerpoint':
-        return HiPresentationChartBar;
-      case 'powerbi':
-        return HiChartBar;
-      case 'access':
-        return HiDatabase;
-      case 'outlook':
-        return HiMail;
       case 'onenote':
         return HiBookOpen;
       case 'teams':
         return HiUserGroup;
       default:
-        return HiDocumentText;
+        return HiBookOpen;
     }
   };
 
-  const IconComponent = getIcon();
+  const FallbackIcon = getFallbackIcon();
 
   return (
     <Modal
@@ -117,7 +112,7 @@ export default function AgentDetailsModal() {
             <HiX className="w-5 h-5 text-[#64748b]" />
           </button>
 
-          {/* Animated Gradient Header with Icon */}
+          {/* Animated Gradient Header with Icon/Logo */}
           <div 
             className="md:w-2/5 relative overflow-hidden flex items-center justify-center p-8 md:p-12 min-h-[200px] md:min-h-0 animate-gradient-shift"
             style={{
@@ -133,9 +128,19 @@ export default function AgentDetailsModal() {
               }}
             />
             
-            {/* Glassmorphism Squircle with White Icon */}
+            {/* Glassmorphism Squircle with Logo/Icon */}
             <div className="relative z-10 flex items-center justify-center w-28 h-28 md:w-36 md:h-36 rounded-[42%] bg-white/20 backdrop-blur-md border border-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.15)]">
-              <IconComponent className="w-14 h-14 md:w-16 md:h-16 text-white drop-shadow-lg" />
+              {hasImage ? (
+                <Image
+                  src={iconImages[agent.iconType]}
+                  alt={agent.name}
+                  width={80}
+                  height={80}
+                  className="w-14 h-14 md:w-20 md:h-20 object-contain drop-shadow-lg"
+                />
+              ) : (
+                <FallbackIcon className="w-14 h-14 md:w-16 md:h-16 text-white drop-shadow-lg" />
+              )}
             </div>
           </div>
 

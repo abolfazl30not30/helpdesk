@@ -18,7 +18,7 @@ export default function Dashboard() {
   const auroraColors = useMemo(() => ['#dde8ff', '#b0dbfb', '#437cf9'], []);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] overflow-hidden relative" dir="rtl">
+    <div className="h-screen bg-[#f8fafc] overflow-hidden relative flex flex-col" dir="rtl">
       {/* Aurora Background Animation - Rotated 180deg to appear at bottom */}
       <div className="fixed inset-0 pointer-events-none z-0 rotate-180">
         <Aurora
@@ -30,14 +30,16 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Content Layer */}
-      <div className="relative z-10">
+      {/* Content Layer - Full height flex column */}
+      <div className="relative z-10 flex flex-col h-full">
+        {/* Header - Fixed height */}
         <Header />
 
-        <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 pb-12">
-          <div className="flex gap-4 lg:gap-6 h-[calc(100vh-120px)]">
+        {/* Main Content - Fills remaining space */}
+        <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-4 overflow-hidden">
+          <div className="flex gap-4 lg:gap-6 h-full">
             {/* Sidebar - Chat History */}
-            <aside className="hidden lg:block w-[340px] flex-shrink-0">
+            <aside className="hidden lg:block w-[340px] flex-shrink-0 h-full">
               <div
                 className="
                   h-full
@@ -54,10 +56,10 @@ export default function Dashboard() {
             </aside>
 
             {/* Main Content - Agent Grid */}
-            <div className="flex-1 overflow-auto">
+            <div className="flex-1 h-full overflow-hidden">
               <div
                 className="
-                  h-full min-h-full
+                  h-full
                   bg-white/50
                   backdrop-blur-xl
                   border border-white/40

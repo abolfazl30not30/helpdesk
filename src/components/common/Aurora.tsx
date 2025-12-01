@@ -124,9 +124,8 @@ interface AuroraProps {
 
 export default function Aurora(props: AuroraProps) {
   const { 
-    colorStops = ['#0039b4', '#6366f1', '#0ea5e9'], 
+    colorStops = ['#0ea5e9', '#0ea5e9', '#317dff'], 
     amplitude = 1.0, 
-    speed = 1.3, 
     blend = 0.5, 
     opacity = 1.0,
     className = '' 
