@@ -141,7 +141,7 @@ export default function LoginPage() {
               <span 
                 className="font-bold"
                 style={{
-                  background: 'linear-gradient(135deg, #1e3a8a 0%, #0b2d87 50%, #1e40af 100%)',
+                  background: 'linear-gradient(135deg, #1e3a8a 0%, #0039b4 50%, #1e40af 100%)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
@@ -177,8 +177,8 @@ export default function LoginPage() {
                   placeholder:text-[#94a3b8]
                   outline-none
                   transition-all duration-200
-                  focus:border-[#0b2d87] focus:ring-2 focus:ring-[#0b2d87]/10
-                  focus:shadow-[0_0_0_4px_rgba(11,45,135,0.08)]
+                  focus:border-[#0039b4] focus:ring-2 focus:ring-[#0039b4]/10
+                  focus:shadow-[0_0_0_4px_rgba(0,57,180,0.08)]
                   hover:border-[#cbd5e1]
                 "
                 style={{ direction: 'ltr' }}
@@ -193,8 +193,8 @@ export default function LoginPage() {
                 disabled={getRawPhoneNumber(phoneNumber).length < 10}
                 className="
                   !h-11 sm:!h-12 !text-base !font-medium !rounded-xl
-                  !shadow-[0_4px_14px_rgba(11,45,135,0.25)]
-                  hover:!shadow-[0_6px_20px_rgba(11,45,135,0.35)]
+                  !shadow-[0_4px_14px_rgba(0,57,180,0.25)]
+                  hover:!shadow-[0_6px_20px_rgba(0,57,180,0.35)]
                   !transition-all !duration-200
                 "
               >
@@ -230,8 +230,8 @@ export default function LoginPage() {
                         rounded-lg sm:rounded-xl text-[#1e293b]
                         outline-none
                         transition-all duration-200
-                        focus:border-[#0b2d87] focus:ring-2 focus:ring-[#0b2d87]/10
-                        focus:shadow-[0_0_0_4px_rgba(11,45,135,0.08)]
+                        focus:border-[#0039b4] focus:ring-2 focus:ring-[#0039b4]/10
+                        focus:shadow-[0_0_0_4px_rgba(0,57,180,0.08)]
                         focus:scale-105
                         hover:border-[#cbd5e1]
                       "
@@ -249,8 +249,8 @@ export default function LoginPage() {
                 disabled={otp.join('').length !== 6}
                 className="
                   !h-11 sm:!h-12 !text-base !font-medium !rounded-xl
-                  !shadow-[0_4px_14px_rgba(11,45,135,0.25)]
-                  hover:!shadow-[0_6px_20px_rgba(11,45,135,0.35)]
+                  !shadow-[0_4px_14px_rgba(0,57,180,0.25)]
+                  hover:!shadow-[0_6px_20px_rgba(0,57,180,0.35)]
                   !transition-all !duration-200
                 "
               >
@@ -266,7 +266,7 @@ export default function LoginPage() {
                     text-sm font-medium transition-colors duration-200
                     ${countdown > 0
                       ? 'text-[#94a3b8] cursor-not-allowed'
-                      : 'text-[#0b2d87] hover:text-[#0a2670] cursor-pointer'
+                      : 'text-[#0039b4] hover:text-[#0a2670] cursor-pointer'
                     }
                   `}
                 >
@@ -297,7 +297,7 @@ export default function LoginPage() {
           <div className="mt-8 sm:mt-10 pt-5 sm:pt-6 border-t border-[#e2e8f0]/60">
             <p className="text-xs text-center text-[#94a3b8] leading-relaxed">
               با ورود به سامانه، شما{' '}
-              <span className="text-[#0b2d87] cursor-pointer hover:underline font-medium">
+              <span className="text-[#0039b4] cursor-pointer hover:underline font-medium">
                 قوانین و مقررات
               </span>{' '}
               استفاده از سیستم را می‌پذیرید

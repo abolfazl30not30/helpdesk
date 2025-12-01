@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary-accent: #0b2d87;
+  --color-primary-accent: #0039b4;
   --color-secondary-accent: #E7EEFF;
   --color-global-bg: #f8fafc;
   --color-panel-bg: rgba(255, 255, 255, 0.7);

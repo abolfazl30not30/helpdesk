@@ -6,17 +6,10 @@ import type { MenuProps } from 'antd';
 
 export default function AccountCard() {
   const menuItems: MenuProps['items'] = [
-    {
-      key: 'profile',
-      label: 'پروفایل',
-    },
-    {
-      key: 'settings',
-      label: 'تنظیمات',
-    },
+  
     {
       key: 'logout',
-      label: 'خروج',
+      label: 'خروج از حساب',
       danger: true,
     },
   ];

@@ -41,9 +41,9 @@ const theme: ThemeConfig = {
         },
         Input: {
             colorBorder: "rgba(100, 116, 139, 0.2)",
-            colorPrimaryHover: "#0b2d87",
-            activeBorderColor: "#0b2d87",
-            hoverBorderColor: "#0b2d87",
+            colorPrimaryHover: "#0039b4",
+            activeBorderColor: "#0039b4",
+            hoverBorderColor: "#0039b4",
         },
         Select: {
             colorBorder: "rgba(100, 116, 139, 0.2)",
@@ -54,7 +54,7 @@ const theme: ThemeConfig = {
             itemBg: "transparent",
             itemHoverBg: "#E7EEFF",
             itemSelectedBg: "#E7EEFF",
-            itemSelectedColor: "#0b2d87",
+            itemSelectedColor: "#0039b4",
         },
     },
 };

@@ -1,7 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { HiGlobe, HiUser, HiDotsVertical, HiFolder, HiBriefcase, HiLightningBolt, HiChat, HiDocument } from 'react-icons/hi';
+import { 
+  HiDotsVertical,
+  HiDocumentText,
+  HiTable,
+  HiPresentationChartBar,
+  HiChartBar,
+  HiDatabase,
+  HiMail,
+  HiBookOpen,
+  HiUserGroup
+} from 'react-icons/hi';
 import { Dropdown, Button } from 'antd';
 import type { MenuProps } from 'antd';
 import type { ChatHistoryItem as ChatHistoryItemType } from '@/src/data/mockData';
@@ -35,21 +45,24 @@ export default function ChatHistoryItem({
 
   const getIcon = () => {
     switch (item.agentAvatar) {
-      case 'user':
-        return HiUser;
-      case 'folder':
-        return HiFolder;
-      case 'briefcase':
-        return HiBriefcase;
-      case 'ai':
-        return HiLightningBolt;
-      case 'chat':
-        return HiChat;
-      case 'document':
-        return HiDocument;
-      case 'globe':
+      case 'word':
+        return HiDocumentText;
+      case 'excel':
+        return HiTable;
+      case 'powerpoint':
+        return HiPresentationChartBar;
+      case 'powerbi':
+        return HiChartBar;
+      case 'access':
+        return HiDatabase;
+      case 'outlook':
+        return HiMail;
+      case 'onenote':
+        return HiBookOpen;
+      case 'teams':
+        return HiUserGroup;
       default:
-        return HiGlobe;
+        return HiDocumentText;
     }
   };
 
@@ -58,9 +71,9 @@ export default function ChatHistoryItem({
   return (
     <div
       className={`
-        group flex items-center gap-3 p-3 rounded-2xl
-        transition-all duration-300 ease-in-out
-        ${item.isActive ? 'bg-white shadow-sm' : 'hover:bg-[#E7EEFF]/40'}
+        group flex items-center gap-2.5 py-2 px-2.5 rounded-xl
+        transition-all duration-200 ease-out
+        ${item.isActive ? 'bg-white/80 shadow-sm' : 'hover:bg-[#E7EEFF]/30'}
         cursor-pointer
       `}
       onMouseEnter={() => setIsHovered(true)}
@@ -68,23 +81,23 @@ export default function ChatHistoryItem({
     >
       <div
         className={`
-          flex items-center justify-center w-10 h-10 rounded-full
+          flex items-center justify-center w-7 h-7 rounded-lg
           ${
             item.isActive
-              ? 'bg-[#0b2d87]/10'
-              : 'bg-[#E7EEFF]/40'
+              ? 'bg-[#0039b4]/10'
+              : 'bg-[#E7EEFF]/50'
           }
-          transition-all duration-300 ease-in-out
+          transition-all duration-200 ease-out
         `}
       >
         <IconComponent
-          className={`w-5 h-5 ${
-            item.isActive ? 'text-[#0b2d87]' : 'text-[#64748b]'
+          className={`w-3.5 h-3.5 ${
+            item.isActive ? 'text-[#0039b4]' : 'text-[#64748b]'
           }`}
         />
       </div>
 
-      <p className="flex-1 text-sm text-[#1e293b] text-right line-clamp-2">
+      <p className="flex-1 text-[13px] text-[#334155] text-right truncate leading-tight">
         {item.title}
       </p>
 
@@ -95,13 +108,13 @@ export default function ChatHistoryItem({
       >
         <Button
           type="text"
-          icon={<HiDotsVertical className="w-4 h-4 text-[#64748b]" />}
+          icon={<HiDotsVertical className="w-3.5 h-3.5 text-[#94a3b8]" />}
           className={`
-            !p-1.5 !rounded-lg !transition-all !duration-300 !ease-in-out
+            !p-1 !rounded-md !transition-all !duration-200 !ease-out
             ${isHovered ? '!opacity-100' : '!opacity-0'}
-            hover:!bg-[#E7EEFF]
+            hover:!bg-[#E7EEFF]/50
             !bg-transparent !border-none !shadow-none
-            !h-auto !w-auto
+            !h-auto !w-auto !min-w-0
           `}
           onClick={(e) => e.stopPropagation()}
         />
@@ -109,5 +122,3 @@ export default function ChatHistoryItem({
     </div>
   );
 }
-
-
