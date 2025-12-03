@@ -2,67 +2,67 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { 
-  HiDotsVertical,
-  HiBookOpen,
-  HiUserGroup
-} from 'react-icons/hi';
-import { Dropdown, Button } from 'antd';
+import { HiDotsVertical } from 'react-icons/hi';
+import { Dropdown, Button, Modal } from 'antd';
 import type { MenuProps } from 'antd';
-import type { ChatHistoryItem as ChatHistoryItemType } from '@/src/data/mockData';
+import type { AgentIcon } from '@/src/types/agent';
+import { AGENT_ICON_PATHS } from '@/src/utils/agentMapping';
+
+export type ChatHistoryEntry = {
+  id: string;
+  title: string;
+  agentAvatar: AgentIcon;
+  agentId: string;
+  isActive?: boolean;
+};
 
 interface ChatHistoryItemProps {
-  item: ChatHistoryItemType;
-  onRename: (id: string) => void;
-  onDelete: (id: string) => void;
+  item: ChatHistoryEntry;
+  onRename?: (id: string) => void;
+  onDelete?: (id: string) => void;
+  onSelect?: (id: string) => void;
 }
-
-// Map icon types to image paths
-const iconImages: Record<string, string> = {
-  word: '/agent-icon/word.png',
-  powerpoint: '/agent-icon/powerpoint.png',
-  powerbi: '/agent-icon/Power-BI.png',
-  access: '/agent-icon/access.png',
-  excel: '/agent-icon/excel.png',
-  outlook: '/agent-icon/outlook.png',
-};
 
 export default function ChatHistoryItem({
   item,
   onRename,
   onDelete,
+  onSelect,
 }: ChatHistoryItemProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  const handleDelete = () => {
+    setIsConfirmOpen(false);
+    onDelete?.(item.id);
+  };
+
+  const handleDropdownClick: MenuProps['onClick'] = ({ key, domEvent }) => {
+    domEvent.stopPropagation();
+    if (key === 'delete') {
+      if (!onDelete) return;
+      setIsConfirmOpen(true);
+      return;
+    }
+    if (key === 'rename') {
+      onRename?.(item.id);
+    }
+  };
 
   const menuItems: MenuProps['items'] = [
     {
       key: 'rename',
       label: 'تغییر نام',
-      onClick: () => onRename(item.id),
+      onClick: () => onRename?.(item.id),
+      disabled: !onRename,
     },
     {
       key: 'delete',
       label: 'حذف آیتم',
-      onClick: () => onDelete(item.id),
       danger: true,
+      disabled: !onDelete,
     },
   ];
-
-  const hasImage = item.agentAvatar in iconImages;
-
-  // Fallback icons for agents without custom logos
-  const getFallbackIcon = () => {
-    switch (item.agentAvatar) {
-      case 'onenote':
-        return HiBookOpen;
-      case 'teams':
-        return HiUserGroup;
-      default:
-        return HiBookOpen;
-    }
-  };
-
-  const FallbackIcon = getFallbackIcon();
 
   return (
     <div
@@ -74,6 +74,7 @@ export default function ChatHistoryItem({
       `}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={() => onSelect?.(item.id)}
     >
       {/* Agent Icon - Monochrome */}
       <div
@@ -83,21 +84,13 @@ export default function ChatHistoryItem({
           transition-all duration-200 ease-out
         `}
       >
-        {hasImage ? (
-          <Image
-            src={iconImages[item.agentAvatar]}
-            alt=""
-            width={16}
-            height={16}
-            className="w-4 h-4 object-contain monochrome-blue"
-          />
-        ) : (
-          <FallbackIcon
-            className={`w-3.5 h-3.5 ${
-              item.isActive ? 'text-[#0039b4]' : 'text-[#64748b]'
-            }`}
-          />
-        )}
+        <Image
+          src={AGENT_ICON_PATHS[item.agentAvatar] ?? AGENT_ICON_PATHS.default}
+          alt=""
+          width={16}
+          height={16}
+          className="w-4 h-4 object-contain"
+        />
       </div>
 
       <p className="flex-1 text-[13px] text-[#334155] text-right truncate leading-tight">
@@ -105,7 +98,7 @@ export default function ChatHistoryItem({
       </p>
 
       <Dropdown
-        menu={{ items: menuItems }}
+        menu={{ items: menuItems, onClick: handleDropdownClick }}
         trigger={['click']}
         placement="bottomRight"
       >
@@ -118,10 +111,28 @@ export default function ChatHistoryItem({
             hover:!bg-[#E7EEFF]/50
             !bg-transparent !border-none !shadow-none
             !h-auto !w-auto !min-w-0
-          `}
-          onClick={(e) => e.stopPropagation()}
+          `}onClick={(e) => e.stopPropagation()}
         />
       </Dropdown>
+
+      <Modal
+        open={isConfirmOpen}
+        onCancel={(event) => {
+          event.stopPropagation();
+          setIsConfirmOpen(false);
+        }}
+        onOk={(event) => {
+          event.stopPropagation();
+          handleDelete();
+        }}
+        okText="بله، حذف شود"
+        cancelText="انصراف"
+        cancelButtonProps={{ danger: false }}
+        okButtonProps={{ danger: true }}
+        centered
+      >
+        <p className="text-sm text-[#1e293b]">آیا از حذف این گفتگو اطمینان دارید؟</p>
+      </Modal>
     </div>
   );
 }

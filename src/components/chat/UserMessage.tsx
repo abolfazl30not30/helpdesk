@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { ChatMessage } from '@/src/data/mockData';
+import type { ConversationMessage } from '@/src/types/chatUi';
 
 interface UserMessageProps {
-  message: ChatMessage;
+  message: ConversationMessage;
 }
 
 export default function UserMessage({ message }: UserMessageProps) {

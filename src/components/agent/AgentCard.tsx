@@ -1,46 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { 
-  HiTable,
-  HiMail,
-  HiBookOpen,
-  HiUserGroup
-} from 'react-icons/hi';
-import type { Agent } from '@/src/data/mockData';
+
+import type { AssistantAgent } from '@/src/types/agent';
+import { AGENT_ICON_PATHS } from '@/src/utils/agentMapping';
 
 interface AgentCardProps {
-  agent: Agent;
+  agent: AssistantAgent;
   onClick: (agentId: string) => void;
 }
 
-// Map icon types to image paths (for agents with custom logos)
-const iconImages: Record<string, string> = {
-  word: '/agent-icon/word.png',
-  powerpoint: '/agent-icon/powerpoint.png',
-  powerbi: '/agent-icon/Power-BI.png',
-  access: '/agent-icon/access.png',
-  excel: '/agent-icon/excel.png',
-  outlook: '/agent-icon/outlook.png',
-};
-
 export default function AgentCard({ agent, onClick }: AgentCardProps) {
-  const hasImage = agent.iconType in iconImages;
-  
-  // Fallback icons for agents without custom logos
-  const getFallbackIcon = () => {
-    switch (agent.iconType) {
-      case 'onenote':
-        return HiBookOpen;
-      case 'teams':
-        return HiUserGroup;
-      default:
-        return HiTable;
-    }
-  };
-
-  const FallbackIcon = getFallbackIcon();
-
   return (
     <button
       onClick={() => onClick(agent.id)}
@@ -76,29 +46,18 @@ export default function AgentCard({ agent, onClick }: AgentCardProps) {
           overflow-hidden
         "
       >
-        {hasImage ? (
-          <Image
-            src={iconImages[agent.iconType]}
-            alt={agent.name}
-            width={56}
-            height={56}
-            className="
-              w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14
-              object-contain
-              transition-transform duration-300 ease-out
-              group-hover:scale-110
-            "
-          />
-        ) : (
-          <FallbackIcon 
-            className="
-              w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 
-              text-[#0039b4]
-              transition-transform duration-300 ease-out
-              group-hover:scale-110
-            " 
-          />
-        )}
+        <Image
+          src={AGENT_ICON_PATHS[agent.iconType] ?? AGENT_ICON_PATHS.default}
+          alt={agent.name}
+          width={56}
+          height={56}
+          className="
+            w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14
+            object-contain
+            transition-transform duration-300 ease-out
+            group-hover:scale-110
+          "
+        />
       </div>
 
       {/* Agent Name */}

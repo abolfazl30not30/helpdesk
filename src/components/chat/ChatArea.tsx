@@ -3,19 +3,22 @@
 import { useState, useRef, useEffect } from 'react';
 import { HiPaperAirplane, HiOutlineChat } from 'react-icons/hi';
 import { Button } from 'antd';
-import { Agent, ChatMessage } from '@/src/data/mockData';
+import type { AssistantAgent } from '@/src/types/agent';
+import type { ConversationMessage } from '@/src/types/chatUi';
+import { useChatConverse } from '@/src/hooks/chats/useChats';
 import UserMessage from './UserMessage';
 import AgentMessage from './AgentMessage';
 import TypingIndicator from './TypingIndicator';
 import ChatHeader from './ChatHeader';
 
 interface ChatAreaProps {
-  agent: Agent;
-  initialMessages: ChatMessage[];
+  agent: AssistantAgent;
+  chatId: number;
+  initialMessages: ConversationMessage[];
 }
 
 // Suggested prompts based on agent type
-const getSuggestedPrompts = (agent: Agent): string[] => {
+const getSuggestedPrompts = (agent: AssistantAgent): string[] => {
   switch (agent.iconType) {
     case 'word':
       return [
@@ -62,11 +65,16 @@ const getSuggestedPrompts = (agent: Agent): string[] => {
   }
 };
 
-export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+export default function ChatArea({ agent, chatId, initialMessages }: ChatAreaProps) {
+  const [messages, setMessages] = useState<ConversationMessage[]>(initialMessages);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatConverse = useChatConverse();
+
+  useEffect(() => {
+    setMessages(initialMessages);
+  }, [initialMessages]);
 
   const suggestedPrompts = getSuggestedPrompts(agent);
 
@@ -82,9 +90,9 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
     const messageText = text || inputValue.trim();
     if (!messageText || isLoading) return;
 
-    const userMessage: ChatMessage = {
+    const userMessage: ConversationMessage = {
       id: `m${Date.now()}`,
-      type: 'user',
+      role: 'user',
       content: messageText,
       timestamp: new Date(),
     };
@@ -93,51 +101,26 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
     setInputValue('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      const agentMessage: ChatMessage = {
-        id: `m${Date.now() + 1}`,
-        type: 'agent',
-        content: 'متشکرم از سوال شما. این یک پاسخ نمونه است که بعد از چند ثانیه نمایش داده می‌شود. در نسخه واقعی، این پاسخ از سرور دریافت خواهد شد.',
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, agentMessage]);
+    try {
+      const response = await chatConverse.mutateAsync({
+        chat_id: chatId,
+        question: messageText,
+      });
+
+      if (response?.answer) {
+        const agentMessage: ConversationMessage = {
+          id: `m${Date.now() + 1}`,
+          role: 'assistant',
+          content: response.answer,
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, agentMessage]);
+      }
+    } catch {
+      // errors are handled by the hook's toastError
+    } finally {
       setIsLoading(false);
-    }, 2000);
-  };
-
-  const handleLike = (messageId: string) => {
-    setMessages((prev) =>
-      prev.map((msg) =>
-        msg.id === messageId
-          ? { ...msg, liked: !msg.liked, disliked: false }
-          : msg
-      )
-    );
-  };
-
-  const handleDislike = (messageId: string) => {
-    setMessages((prev) =>
-      prev.map((msg) =>
-        msg.id === messageId
-          ? { ...msg, disliked: !msg.disliked, liked: false }
-          : msg
-      )
-    );
-  };
-
-  const handleUpdate = (messageId: string) => {
-    console.log('Update message:', messageId);
-    setIsLoading(true);
-    setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === messageId
-            ? { ...msg, content: 'این پاسخ به‌روزرسانی شده است. در نسخه واقعی، پاسخ جدید از سرور دریافت می‌شود.' }
-            : msg
-        )
-      );
-      setIsLoading(false);
-    }, 2000);
+    }
   };
 
   const isDisabled = !inputValue.trim() || isLoading;
@@ -194,17 +177,10 @@ export default function ChatArea({ agent, initialMessages }: ChatAreaProps) {
           ) : (
             <>
               {messages.map((message) =>
-                message.type === 'user' ? (
+                message.role === 'user' ? (
                   <UserMessage key={message.id} message={message} />
                 ) : (
-                  <AgentMessage
-                    key={message.id}
-                    message={message}
-                    agent={agent}
-                    onLike={handleLike}
-                    onDislike={handleDislike}
-                    onUpdate={handleUpdate}
-                  />
+                  <AgentMessage key={message.id} message={message} />
                 )
               )}
               {isLoading && <TypingIndicator agent={agent} />}

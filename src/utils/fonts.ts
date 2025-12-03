@@ -43,6 +43,5 @@ export const iranSans = localFont({
   ],
   variable: '--font-iransans',
   display: 'swap',
-  fallback: ['Arial', 'Helvetica', 'sans-serif'],
   adjustFontFallback: false,
 });

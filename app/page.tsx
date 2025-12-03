@@ -1,21 +1,41 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
+import Image from 'next/image';
 import { Button } from 'antd';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
+
+import { useCreateOtp } from '@/src/hooks/users/useUser';
+import { useLoginOtp } from '@/src/hooks/users/useAuth';
 
 const Iridescence = dynamic(
   () => import('@/src/components/common/Iridescence'),
   { ssr: false }
 );
 
+const OTP_LENGTH = 5;
+
+const createEmptyOtp = () => Array(OTP_LENGTH).fill('');
+
 export default function LoginPage() {
+  const router = useRouter();
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [otp, setOtp] = useState<string[]>(() => createEmptyOtp());
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
-  const [isLoading, setIsLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const {
+    mutateAsync: sendOtpRequest,
+    isPending: isCreateOtpPending,
+  } = useCreateOtp();
+  const {
+    mutateAsync: loginOtpRequest,
+    isPending: isLoginOtpPending,
+  } = useLoginOtp();
+
+  const isLoading = isCreateOtpPending || isLoginOtpPending;
 
   // Memoize color to prevent Iridescence re-renders
   const iridescenceColor = useMemo<[number, number, number]>(() => [0, 0.4, 0.8], []);
@@ -52,34 +72,33 @@ export default function LoginPage() {
     const raw = getRawPhoneNumber(phoneNumber);
     if (raw.length < 10) return;
 
-    setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await sendOtpRequest({ phonenumber: raw });
+      setOtp(createEmptyOtp());
       setStep('otp');
       setCountdown(60);
-      // Focus first OTP input
       setTimeout(() => otpRefs.current[0]?.focus(), 100);
-    }, 1500);
+    } catch {
+      // Errors are surfaced via the hook's toast handler.
+    }
   };
 
   const handleVerifyOTP = async () => {
+    const raw = getRawPhoneNumber(phoneNumber);
     const otpValue = otp.join('');
-    if (otpValue.length !== 6) return;
+    if (otpValue.length !== OTP_LENGTH || raw.length < 10) return;
 
-    setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      window.location.href = '/dashboard';
-    }, 1500);
+    try {
+      await loginOtpRequest({ phonenumber: raw, otp: otpValue });
+      router.push('/dashboard');
+    } catch {
+      // Hook already shows error toast; keep user on OTP step.
+    }
   };
 
-  const handleResendOTP = () => {
+  const handleResendOTP = async () => {
     if (countdown > 0) return;
-    setOtp(['', '', '', '', '', '']);
-    setCountdown(60);
-    otpRefs.current[0]?.focus();
+    await handleSendOTP();
   };
 
   // OTP input handlers
@@ -91,7 +110,7 @@ export default function LoginPage() {
     setOtp(newOtp);
 
     // Auto-focus next input
-    if (value && index < 5) {
+    if (value && index < OTP_LENGTH - 1) {
       otpRefs.current[index + 1]?.focus();
     }
   };
@@ -100,22 +119,22 @@ export default function LoginPage() {
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
     }
-    if (e.key === 'Enter' && otp.join('').length === 6) {
+    if (e.key === 'Enter' && otp.join('').length === OTP_LENGTH) {
       handleVerifyOTP();
     }
   };
 
   const handleOtpPaste = (e: React.ClipboardEvent) => {
     e.preventDefault();
-    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
     if (pastedData) {
       const newOtp = [...otp];
       pastedData.split('').forEach((char, i) => {
-        if (i < 6) newOtp[i] = char;
+        if (i < OTP_LENGTH) newOtp[i] = char;
       });
       setOtp(newOtp);
       // Focus last filled or last input
-      const focusIndex = Math.min(pastedData.length, 5);
+      const focusIndex = Math.min(pastedData.length, OTP_LENGTH - 1);
       otpRefs.current[focusIndex]?.focus();
     }
   };
@@ -157,9 +176,17 @@ export default function LoginPage() {
 
           {/* Subtitle */}
           <p className="text-[#64748b] text-sm mb-6 sm:mb-8">
-            {step === 'phone'
-              ? 'برای ورود، شماره موبایل خود را وارد کنید'
-              : `کد تایید به ${phoneNumber} ارسال شد`}
+            {step === 'phone' ? (
+              'برای ورود، شماره موبایل خود را وارد کنید'
+            ) : (
+              <>
+                کد تایید به{' '}
+                <span dir="ltr" className="font-mono text-[#0f172a] text-base">
+                  {phoneNumber}
+                </span>{' '}
+                ارسال شد
+              </>
+            )}
           </p>
 
           {step === 'phone' ? (
@@ -211,7 +238,7 @@ export default function LoginPage() {
             <div className="space-y-5 sm:space-y-6">
               <div>
                 <label className="block text-sm font-normal text-[#475569] mb-3">
-                  کد تایید ۶ رقمی
+                  کد تایید ۵ رقمی
                 </label>
                 {/* OTP Digit Boxes - Responsive */}
                 <div 
@@ -252,7 +279,7 @@ export default function LoginPage() {
                 block
                 loading={isLoading}
                 onClick={handleVerifyOTP}
-                disabled={otp.join('').length !== 6}
+                disabled={otp.join('').length !== OTP_LENGTH}
                 className="
                   !h-11 sm:!h-12 !text-base !font-medium !rounded-xl
                   !shadow-[0_4px_14px_rgba(0,57,180,0.25)]
@@ -285,7 +312,7 @@ export default function LoginPage() {
                 <button
                   onClick={() => {
                     setStep('phone');
-                    setOtp(['', '', '', '', '', '']);
+                    setOtp(createEmptyOtp());
                     setCountdown(0);
                   }}
                   className="
@@ -322,10 +349,13 @@ export default function LoginPage() {
         />
         {/* Centered Logo */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <img 
-            src="/logo.svg" 
-            alt="پتروشیمی مارون" 
+          <Image
+            src="/logo.svg"
+            alt="پتروشیمی مارون"
+            width={384}
+            height={160}
             className="w-96 h-auto object-contain opacity-70"
+            priority
           />
         </div>
       </div>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="dca84560-e418-4a4f-8bad-a40a02bc8103" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/app/dashboard/chat/[agentId]/page.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/agent/AgentCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/agent/AgentCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/agent/AgentDetailsModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/agent/AgentDetailsModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/agent/AgentGrid.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/agent/AgentGrid.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/chat/AgentMessage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/chat/AgentMessage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/chat/ChatArea.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/chat/ChatArea.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/chat/ChatHistory.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/chat/ChatHistory.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/chat/ChatHistoryItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/chat/ChatHistoryItem.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/chat/ChatSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/chat/ChatSidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/chat/TypingIndicator.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/chat/TypingIndicator.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/chat/UserMessage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/chat/UserMessage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/common/AccountCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/common/AccountCard.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/mobile/MobileChatSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/mobile/MobileChatSidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/data/mockData.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/types/types.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types/types.ts" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 8
+}</component>
+  <component name="ProjectId" id="36EfB0Cl8ELfDvvWDMHpdx2Menl" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;develop&quot;,
+    &quot;js.debugger.nextJs.config.created.client&quot;: &quot;true&quot;,
+    &quot;js.debugger.nextJs.config.created.server&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\lenovo\\Desktop\\helpdesk\\node_modules\\typescript\\lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RunManager" selected="npm.Next.js: server-side">
+    <configuration name="Next.js: debug client-side" type="JavascriptDebugType" uri="http://localhost:3000/">
+      <method v="2" />
+    </configuration>
+    <configuration name="Next.js: server-side" type="js.build_tools.npm">
+      <package-json value="$PROJECT_DIR$/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="dev" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-e03c56caf84a-JavaScript-WS-252.23892.411" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="dca84560-e418-4a4f-8bad-a40a02bc8103" name="Changes" comment="" />
+      <created>1764576513466</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1764576513466</updated>
+      <workItem from="1764576515918" duration="1357000" />
+      <workItem from="1764671659446" duration="981000" />
+      <workItem from="1764675103662" duration="1665000" />
+      <workItem from="1764758292257" duration="274000" />
+      <workItem from="1764777645708" duration="181000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

@@ -1,32 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Modal, Button } from 'antd';
-import { 
-  HiX, 
-  HiCheckCircle,
-  HiBookOpen,
-  HiUserGroup
-} from 'react-icons/hi';
+import { HiX, HiCheckCircle } from 'react-icons/hi';
 import { useDashboardStore } from '@/src/store/dashboardStore';
-import { AGENTS_MOCK } from '@/src/data/mockData';
-
-// Map icon types to image paths (synced with AgentCard)
-const iconImages: Record<string, string> = {
-  word: '/agent-icon/word.png',
-  powerpoint: '/agent-icon/powerpoint.png',
-  powerbi: '/agent-icon/Power-BI.png',
-  access: '/agent-icon/access.png',
-  excel: '/agent-icon/excel.png',
-  outlook: '/agent-icon/outlook.png',
-};
+import { useKnowledgeBasesList } from '@/src/hooks/knowledgeBases/useKnowledgeBases';
+import { useCreateChat } from '@/src/hooks/chats/useChats';
+import {
+  AGENT_ICON_PATHS,
+  deriveFeatureList,
+  mapKnowledgeBaseToAgent,
+} from '@/src/utils/agentMapping';
 
 export default function AgentDetailsModal() {
   const router = useRouter();
   const { selectedAgentId, closeAgentModal } = useDashboardStore();
   const [isMobile, setIsMobile] = useState(false);
+  const { data: knowledgeBases, isLoading } = useKnowledgeBasesList();
+  const { mutateAsync: createChat, isPending: isCreating } = useCreateChat();
 
   // Detect mobile screen
   useEffect(() => {
@@ -36,31 +29,28 @@ export default function AgentDetailsModal() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const agent = AGENTS_MOCK.find((a) => a.id === selectedAgentId);
+  const agent = useMemo(() => {
+    if (!selectedAgentId) return undefined;
+    const kb = knowledgeBases?.find((item) => String(item.id) === selectedAgentId);
+    if (kb) {
+      return mapKnowledgeBaseToAgent(kb);
+    }
+    return undefined;
+  }, [knowledgeBases, selectedAgentId]);
 
-  const handleStartChat = () => {
-    if (agent) {
+  const handleStartChat = async () => {
+    const kbId = Number(agent?.id ?? selectedAgentId);
+    if (!Number.isFinite(kbId)) return;
+    try {
+      const chat = await createChat({ knowledge_base_id: kbId });
       closeAgentModal();
-      router.push(`/dashboard/chat/${agent.id}`);
+      router.push(`/dashboard/chat/${chat.id}`);
+    } catch {
+      // Error is surfaced via toast in useCreateChat
     }
   };
 
-  const hasImage = agent && agent.iconType in iconImages;
-
-  // Fallback icons for agents without custom logos
-  const getFallbackIcon = () => {
-    if (!agent) return HiBookOpen;
-    switch (agent.iconType) {
-      case 'onenote':
-        return HiBookOpen;
-      case 'teams':
-        return HiUserGroup;
-      default:
-        return HiBookOpen;
-    }
-  };
-
-  const FallbackIcon = getFallbackIcon();
+  const featureList = agent ? deriveFeatureList(agent.description) : [];
 
   return (
     <Modal
@@ -69,7 +59,7 @@ export default function AgentDetailsModal() {
       footer={null}
       closable={false}
       centered={!isMobile}
-      destroyOnClose
+      destroyOnHidden
       width={isMobile ? '100%' : 900}
       className="agent-modal"
       getContainer={false}
@@ -102,7 +92,12 @@ export default function AgentDetailsModal() {
         paddingBottom: 0,
       }}
     >
-      {agent && (
+      {isLoading && (
+        <div className="flex items-center justify-center py-16">
+          <p className="text-sm text-[#475569]">در حال بارگذاری اطلاعات دستیار...</p>
+        </div>
+      )}
+      {!isLoading && agent && (
         <div className="flex flex-col md:flex-row-reverse bg-white h-full min-h-full relative">
           {/* Custom Close Button - positioned absolute */}
           <button
@@ -130,17 +125,13 @@ export default function AgentDetailsModal() {
             
             {/* Glassmorphism Squircle with Logo/Icon */}
             <div className="relative z-10 flex items-center justify-center w-28 h-28 md:w-36 md:h-36 rounded-[42%] bg-white/20 backdrop-blur-md border border-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.15)]">
-              {hasImage ? (
-                <Image
-                  src={iconImages[agent.iconType]}
-                  alt={agent.name}
-                  width={80}
-                  height={80}
-                  className="w-14 h-14 md:w-20 md:h-20 object-contain drop-shadow-lg"
-                />
-              ) : (
-                <FallbackIcon className="w-14 h-14 md:w-16 md:h-16 text-white drop-shadow-lg" />
-              )}
+              <Image
+                src={AGENT_ICON_PATHS[agent.iconType] ?? AGENT_ICON_PATHS.default}
+                alt={agent.name}
+                width={80}
+                height={80}
+                className="w-14 h-14 md:w-20 md:h-20 object-contain drop-shadow-lg"
+              />
             </div>
           </div>
 
@@ -148,12 +139,6 @@ export default function AgentDetailsModal() {
           <div className="md:w-3/5 p-6 md:p-10 flex flex-col flex-1 overflow-auto">
             <div className="flex-1 pb-20 md:pb-0">
               {/* Category Badge - with margin top for close button space on mobile */}
-              <div className="inline-block px-3 py-1 rounded-full bg-[#E7EEFF] mb-4 mt-8 md:mt-0">
-                <span className="text-xs font-medium text-[#0039b4]">
-                  {agent.category}
-                </span>
-              </div>
-
               {/* Agent Name */}
               <h2 className="text-xl md:text-2xl font-bold text-[#1e293b] mb-3 text-right">
                 {agent.name}
@@ -161,25 +146,27 @@ export default function AgentDetailsModal() {
 
               {/* Description */}
               <p className="text-sm md:text-base text-[#64748b] leading-relaxed mb-6 text-right">
-                {agent.extendedDescription}
+                {agent.description}
               </p>
 
               {/* Key Features */}
-              <div className="mb-6">
-                <h3 className="text-sm md:text-base font-semibold text-[#1e293b] mb-3 text-right">
-                  ویژگی‌های کلیدی
-                </h3>
-                <div className="space-y-2.5" dir="rtl">
-                  {agent.keyFeatures.map((feature, index) => (
-                    <div key={index} className="flex items-center gap-2.5">
-                      <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#0039b4]/10 flex-shrink-0">
-                        <HiCheckCircle className="w-3.5 h-3.5 text-[#0039b4]" />
+              {featureList.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="text-sm md:text-base font-semibold text-[#1e293b] mb-3 text-right">
+                    نکات برجسته
+                  </h3>
+                  <div className="space-y-2.5" dir="rtl">
+                    {featureList.map((feature, index) => (
+                      <div key={index} className="flex items-center gap-2.5">
+                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#0039b4]/10 flex-shrink-0">
+                          <HiCheckCircle className="w-3.5 h-3.5 text-[#0039b4]" />
+                        </div>
+                        <p className="text-sm text-[#64748b] flex-1">{feature}</p>
                       </div>
-                      <p className="text-sm text-[#64748b] flex-1">{feature}</p>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Desktop Button */}
@@ -188,6 +175,8 @@ export default function AgentDetailsModal() {
                 type="primary"
                 size="large"
                 onClick={handleStartChat}
+                loading={isCreating}
+                disabled={isCreating}
                 className="!px-8 !py-3 !h-auto !rounded-xl !font-medium !text-base !bg-[#0039b4] !border-[#0039b4] !transition-all !duration-300 !ease-out hover:!bg-[#002d8f] hover:!border-[#002d8f] hover:!shadow-[0_8px_24px_rgba(0,57,180,0.3)] active:!scale-[0.98]"
               >
                 شروع گفتگو
@@ -201,11 +190,18 @@ export default function AgentDetailsModal() {
               type="primary"
               size="large"
               onClick={handleStartChat}
+              loading={isCreating}
+              disabled={isCreating}
               className="!w-full !py-3 !h-auto !rounded-xl !font-medium !text-base !bg-[#0039b4] !border-[#0039b4] !transition-all !duration-300 !ease-out hover:!bg-[#002d8f] hover:!border-[#002d8f] active:!scale-[0.98]"
             >
               شروع گفتگو
             </Button>
           </div>
+        </div>
+      )}
+      {!isLoading && !agent && (
+        <div className="p-6 text-center text-[#64748b]">
+          اطلاعات این دستیار در دسترس نیست.
         </div>
       )}
     </Modal>

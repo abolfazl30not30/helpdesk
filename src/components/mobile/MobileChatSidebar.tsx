@@ -3,11 +3,11 @@
 import { useRouter } from 'next/navigation';
 import { HiX, HiArrowRight } from 'react-icons/hi';
 import { useDashboardStore } from '@/src/store/dashboardStore';
-import { Agent } from '@/src/data/mockData';
+import type { AssistantAgent } from '@/src/types/agent';
 import ChatSidebar from '../chat/ChatSidebar';
 
 interface MobileChatSidebarProps {
-  agent: Agent;
+  agent: AssistantAgent;
 }
 
 export default function MobileChatSidebar({ agent }: MobileChatSidebarProps) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { Skeleton, SkeletonSquircle, SkeletonText, SkeletonCircle } from './Skeleton';
+import { Skeleton, SkeletonSquircle, SkeletonCircle } from './Skeleton';
 
 // Header skeleton
 export function HeaderSkeleton() {

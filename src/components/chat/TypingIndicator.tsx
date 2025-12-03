@@ -1,27 +1,13 @@
 'use client';
 
-import { HiFolder, HiBriefcase, HiLightningBolt } from 'react-icons/hi';
-import { Agent } from '@/src/data/mockData';
+import type { AssistantAgent } from '@/src/types/agent';
 
 interface TypingIndicatorProps {
-  agent: Agent;
+  agent: AssistantAgent;
 }
 
 export default function TypingIndicator({ agent }: TypingIndicatorProps) {
-  const getIcon = () => {
-    switch (agent.iconType) {
-      case 'folder':
-        return HiFolder;
-      case 'briefcase':
-        return HiBriefcase;
-      case 'ai':
-        return HiLightningBolt;
-      default:
-        return HiFolder;
-    }
-  };
-
-  const IconComponent = getIcon();
+  void agent;
 
   return (
     <div className="flex justify-start mb-4 animate-fade-in">

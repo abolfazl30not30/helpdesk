@@ -25,7 +25,7 @@ export default function Header() {
         </button>
 
         {/* Title - Consistent weight */}
-        <h1 className="text-sm sm:text-base text-[#1e293b] font-medium flex-1 text-right truncate">
+        <h1 className="text-sm sm:text-base text-[#1e293b]  flex-1 text-right truncate !font-bold">
           راهنمای هوشمند سازمانی پتروشیمی مارون
         </h1>
 
